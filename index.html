@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>감사일기 | 하루 하나의 은혜</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="brand-logo">감사일기</h1>
+            <button class="btn-icon" id="btnSettings" title="설정">⚙️</button>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Tab 1: Journal (Today) -->
+            <section id="section-journal" class="section active">
+
+                <!-- Greeting Area (New) -->
+                <div class="greeting-area" id="greetingMessage">
+                    오늘도 반가워요!
+                </div>
+
+                <!-- 1. Image Card (Separate) -->
+                <div class="card image-card">
+                    <img id="dailyImage" class="daily-img" src="" alt="오늘의 이미지"
+                        onerror="this.src='https://source.unsplash.com/600x400/?nature,calm'">
+                </div>
+
+                <!-- 2. Verse Card (Separate) -->
+                <div class="card verse-card">
+                    <div class="verse-content" id="todayVerse">말씀을 읽고 있어요...</div>
+                    <div class="verse-ref" id="todaySource"></div>
+                </div>
+
+                <!-- 3. Write Button -->
+                <div class="action-area">
+                    <button class="btn-floating" id="btnOpenWrite">
+                        오늘의 감사 기록하기
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab 2: Bible -->
+            <section id="section-bible" class="section">
+                <h2>성경 읽기</h2>
+                <div class="bible-controls">
+                    <select id="selBook" class="bible-select"></select>
+                    <select id="selChapter" class="bible-select"></select>
+                </div>
+                <div class="bible-viewer-container">
+                    <div class="bible-viewer" id="bibleViewer">
+                        <div class="placeholder-text">읽고 싶은 말씀을 선택해주세요.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Library -->
+            <section id="section-library" class="section">
+                <div class="library-header">
+                    <h2>내 서재</h2>
+                    <span class="badge" id="libraryCount">0권</span>
+                </div>
+                <!-- List -->
+                <div class="library-list" id="libraryList">
+                    <!-- Cards -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="tab-bar">
+            <button class="tab-item active" data-target="journal">
+                <span class="tab-icon">✨</span>
+                <span>오늘</span>
+            </button>
+            <button class="tab-item" data-target="bible">
+                <span class="tab-icon">📖</span>
+                <span>말씀</span>
+            </button>
+            <button class="tab-item" data-target="library">
+                <span class="tab-icon">🧺</span>
+                <span>서재</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 1. Writing Modal (New) -->
+    <dialog id="writeModal" class="modal-fullscreen">
+        <div class="modal-header">
+            <h3>오늘의 질문 💬</h3>
+            <button class="btn-close" id="btnCloseWrite">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Question -->
+            <div class="dialog-question-card">
+                <p id="modalQuestionText">질문이 여기에 나옵니다.</p>
+            </div>
+
+            <!-- Input -->
+            <textarea id="journalInput" class="journal-textarea" placeholder="여기에 당신의 마음을 적어주세요..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-save" id="btnSaveJournal">저장하기</button>
+        </div>
+    </dialog>
+
+    <!-- 2. Settings Modal -->
+    <dialog id="settingsModal" class="modal-center">
+        <h3 class="dialog-title">반가워요! 👋</h3>
+        <p class="dialog-desc">당신의 닉네임을 알려주세요.</p>
+        <input type="text" id="settingsNameInput" class="dialog-input" placeholder="닉네임 입력">
+        <div class="btn-group">
+            <button class="btn-flat" id="btnCloseSettings">닫기</button>
+            <button class="btn-flat btn-accent" id="btnSaveSettings">저장</button>
+        </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <!-- Scripts -->
+    <script src="bible_text.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

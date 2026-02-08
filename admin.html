@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>감사일기 관리자 🌷</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+
+    <!-- Styles (Reuse main styles) -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #EEE;
+        }
+
+        th {
+            background: #FFF0F0;
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #FFFEFA;
+        }
+
+        .content-cell {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #555;
+        }
+
+        .date-cell {
+            font-size: 0.9rem;
+            color: #999;
+            width: 120px;
+        }
+
+        .name-cell {
+            font-weight: bold;
+            width: 100px;
+        }
+
+        .action-cell {
+            width: 80px;
+            text-align: center;
+        }
+
+        .btn-del {
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #FFFDF9;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login -->
+    <div id="loginOverlay" class="login-overlay">
+        <h2>관리자 로그인 🔒</h2>
+        <input type="password" id="adminPw" class="dialog-input" style="width: 200px;" placeholder="비밀번호">
+        <button class="btn-primary" onclick="checkLogin()" style="width: 200px; border-radius: 10px;">접속</button>
+    </div>
+
+    <div class="app-container" style="max-width: 800px;">
+        <div class="admin-header">
+            <h2>감사일기 관리자 🛠️</h2>
+            <button onclick="location.reload()" class="btn-flat">새로고침</button>
+        </div>
+
+        <div class="card" style="padding: 0;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>날짜</th>
+                        <th>이름</th>
+                        <th>내용</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody id="journalList">
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:20px;">로딩중...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Config (Same as index.html)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1EpfFqPUHpOkE29Xm_BJcRr2jf7OHmbY",
+            authDomain: "thanks-dd24c.firebaseapp.com",
+            projectId: "thanks-dd24c",
+            storageBucket: "thanks-dd24c.firebasestorage.app",
+            messagingSenderId: "874463386064",
+            appId: "1:874463386064:web:b24d680cfc2aa1591f81d5"
+        };
+
+        if (typeof firebase !== 'undefined') {
+            firebase.initializeApp(firebaseConfig);
+            var db = firebase.firestore();
+        }
+
+        // Simple Auth
+        function checkLogin() {
+            const pw = document.getElementById('adminPw').value;
+            if (pw === "1234") { // Simple PW
+                document.getElementById('loginOverlay').style.display = 'none';
+                loadJournals();
+            } else {
+                alert("비밀번호가 틀렸습니다.");
+            }
+        }
+
+        function loadJournals() {
+            if (!db) return;
+
+            db.collection("journals").orderBy("timestamp", "desc")
+                .onSnapshot((snapshot) => {
+                    const list = document.getElementById('journalList');
+                    let html = '';
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const d = new Date(data.timestamp);
+                        const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
+
+                        html += `
+                        <tr>
+                            <td class="date-cell">${dateStr}</td>
+                            <td class="name-cell">${data.name || '-'}</td>
+                            <td class="content-cell" title="${data.content}">${data.content}</td>
+                            <td class="action-cell">
+                                <button class="btn-del" onclick="deleteJournal('${doc.id}')">삭제</button>
+                            </td>
+                        </tr>
+                    `;
+                    });
+
+                    if (!html) html = '<tr><td colspan="4" style="text-align:center;">데이터가 없습니다.</td></tr>';
+                    list.innerHTML = html;
+                });
+        }
+
+        function deleteJournal(id) {
+            if (confirm("정말 삭제하시겠습니까?")) {
+                db.collection("journals").doc(id).delete()
+                    .then(() => alert("삭제되었습니다."))
+                    .catch(e => alert("오류: " + e.message));
+            }
+        }
+    </script>
+</body>
+
+</html>
